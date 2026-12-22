@@ -18,12 +18,25 @@ it('lists tickets and displays ticket details', function () {
     $this->get(route('tickets.index'))
         ->assertOk()
         ->assertSee('Accès indisponible')
-        ->assertSee('high')
-        ->assertSee('new');
+        ->assertSee('Élevée')
+        ->assertSee('Nouveau')
+        ->assertSee('Voir les détails');
 
     $this->get(route('tickets.show', $ticket))
         ->assertOk()
-        ->assertSee('Impossible de se connecter.');
+        ->assertSee('Impossible de se connecter.')
+        ->assertSee('Détail de la demande')
+        ->assertSee('Historique des activités');
+});
+
+it('shows the French request creation form', function () {
+    $this->get(route('tickets.create'))
+        ->assertOk()
+        ->assertSee('Créer une demande')
+        ->assertSee('Annuler')
+        ->assertSee('Faible')
+        ->assertSee('Normale')
+        ->assertSee('Élevée');
 });
 
 it('validates ticket creation and dispatches activity logging', function () {
@@ -32,7 +45,8 @@ it('validates ticket creation and dispatches activity logging', function () {
     $this->from(route('tickets.create'))
         ->post(route('tickets.store'), ['title' => '', 'description' => '', 'priority' => 'urgent'])
         ->assertRedirect(route('tickets.create'))
-        ->assertSessionHasErrors(['title', 'description', 'priority']);
+        ->assertSessionHasErrors(['title', 'description', 'priority'])
+        ->assertSessionHas('errors', fn ($errors) => $errors->first('title') === 'Le titre est obligatoire.');
 
     $this->post(route('tickets.store'), [
         'title' => 'Imprimante en panne',

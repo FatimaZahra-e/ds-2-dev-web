@@ -28,6 +28,12 @@ class TicketController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'priority' => ['required', 'in:low,normal,high'],
+        ], [
+            'title.required' => 'Le titre est obligatoire.',
+            'title.max' => 'Le titre ne peut pas dépasser 255 caractères.',
+            'description.required' => 'La description est obligatoire.',
+            'priority.required' => 'Veuillez sélectionner une priorité.',
+            'priority.in' => 'La priorité sélectionnée est invalide.',
         ]);
 
         $ticket = Ticket::create($validated + ['status' => 'new']);
@@ -48,6 +54,9 @@ class TicketController extends Controller
     {
         $validated = $request->validate([
             'status' => ['required', 'in:new,in_progress,resolved'],
+        ], [
+            'status.required' => 'Veuillez sélectionner un statut.',
+            'status.in' => 'Le statut sélectionné est invalide.',
         ]);
 
         $ticket->update($validated);

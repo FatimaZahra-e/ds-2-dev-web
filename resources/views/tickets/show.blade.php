@@ -1,33 +1,61 @@
 @extends('layouts.app')
 
-@section('title', $ticket->title.' | HelpDesk Express')
+@section('title', 'Détail de la demande | HelpDesk Express')
 
 @section('content')
-    <p><a href="{{ route('tickets.index') }}">← Retour à la liste</a></p>
-    <h1>{{ $ticket->title }}</h1>
-    <p class="muted">Créé le {{ $ticket->created_at->format('d/m/Y H:i') }}</p>
-    <p><strong>Priorité :</strong> {{ $ticket->priority }}</p>
-    <p><strong>Statut :</strong> {{ str_replace('_', ' ', $ticket->status) }}</p>
-    <h2>Description</h2>
-    <p>{{ $ticket->description }}</p>
+    <a class="back-link" href="{{ route('tickets.index') }}">← Retour à la liste</a>
 
-    <h2>Modifier le statut</h2>
-    <form method="post" action="{{ route('tickets.status.update', $ticket) }}">
-        @csrf
-        @method('PATCH')
-        <label for="status">Statut</label>
-        <select id="status" name="status" required>
-            <option value="new" @selected(old('status', $ticket->status) === 'new')>new</option>
-            <option value="in_progress" @selected(old('status', $ticket->status) === 'in_progress')>in progress</option>
-            <option value="resolved" @selected(old('status', $ticket->status) === 'resolved')>resolved</option>
-        </select>
-        <button type="submit">Mettre à jour</button>
-    </form>
+    <article class="card detail-card">
+        <h1>Détail de la demande</h1>
+        <h2>{{ $ticket->title }}</h2>
 
-    <h2>Activités</h2>
-    @forelse ($ticket->activities as $activity)
-        <p class="ticket">{{ $activity->message }} <span class="muted">— {{ $activity->created_at->format('d/m/Y H:i') }}</span></p>
-    @empty
-        <p class="muted">Aucune activité enregistrée.</p>
-    @endforelse
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span class="detail-label">Priorité</span>
+                <span class="badge">{{ ['low' => 'Faible', 'normal' => 'Normale', 'high' => 'Élevée'][$ticket->priority] ?? $ticket->priority }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Statut</span>
+                <span class="badge badge-status">{{ ['new' => 'Nouveau', 'in_progress' => 'En cours', 'resolved' => 'Résolu'][$ticket->status] ?? $ticket->status }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Date de création</span>
+                <time datetime="{{ $ticket->created_at->toIso8601String() }}">{{ $ticket->created_at->format('d/m/Y à H:i') }}</time>
+            </div>
+        </div>
+
+        <section class="section">
+            <h2>Description</h2>
+            <p class="description">{{ $ticket->description }}</p>
+        </section>
+
+        <section class="section">
+            <h2>Modifier le statut</h2>
+            <form method="post" action="{{ route('tickets.status.update', $ticket) }}">
+                @csrf
+                @method('PATCH')
+                <label for="status">Nouveau statut</label>
+                <select id="status" name="status" required>
+                    <option value="new" @selected(old('status', $ticket->status) === 'new')>Nouveau</option>
+                    <option value="in_progress" @selected(old('status', $ticket->status) === 'in_progress')>En cours</option>
+                    <option value="resolved" @selected(old('status', $ticket->status) === 'resolved')>Résolu</option>
+                </select>
+                <div class="actions">
+                    <button class="button" type="submit">Mettre à jour le statut</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="section">
+            <h2>Historique des activités</h2>
+            @forelse ($ticket->activities as $activity)
+                <div class="activity">
+                    {{ $activity->message }}
+                    <time class="activity-date" datetime="{{ $activity->created_at->toIso8601String() }}">{{ $activity->created_at->format('d/m/Y à H:i') }}</time>
+                </div>
+            @empty
+                <p class="muted">Aucune activité enregistrée pour le moment.</p>
+            @endforelse
+        </section>
+    </article>
 @endsection
